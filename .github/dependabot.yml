@@ -1,4 +1,7 @@
 version: 2
+# Re-validated 2026-12-15: the spacy model URL dependency is out of uv.lock (the
+# Dockerfile installs the wheel after the final uv sync), so the uv update group
+# resolves. This touch makes Dependabot re-evaluate the stale job.
 updates:
   - package-ecosystem: uv
     directory: /

@@ -80,7 +80,10 @@ dependencies = [
     #
     # Alternative for local development (if network allows):
     #   Uncomment the line below to install via URL dependency:
-    "en-core-web-sm @ https://github.com/explosion/spacy-models/releases/download/en_core_web_sm-3.8.0/en_core_web_sm-3.8.0-py3-none-any.whl",
+    # "en-core-web-sm @ https://github.com/explosion/spacy-models/releases/download/en_core_web_sm-3.8.0/en_core_web_sm-3.8.0-py3-none-any.whl",
+    # (kept commented: uv.lock with a GitHub release-asset URL trips Dependabot's
+    # proxy 401 on the objects.githubusercontent.com redirect; the Dockerfile
+    # installs the wheel explicitly after the final uv sync)
     # ==================================================================================
     # Security fixes
     "urllib3>=2.8.0",  # CVE-2026-44431, CVE-2026-44432 fixed in 2.7.0
