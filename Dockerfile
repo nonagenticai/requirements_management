@@ -46,16 +46,6 @@ COPY README.md pyproject.toml uv.lock ./
 # Install dependencies only (cached layer - not invalidated by code changes)
 RUN uv sync --frozen --no-dev --no-install-project
 
-# Install SpaCy model into the virtualenv
-RUN uv pip install https://github.com/explosion/spacy-models/releases/download/en_core_web_sm-3.8.0/en_core_web_sm-3.8.0-py3-none-any.whl
-
-# Verify model presence (non-failing logging step)
-RUN uv run python - <<'PY'
-import spacy
-nlp = spacy.load('en_core_web_sm')
-print('SpaCy model:', nlp.meta['name'], nlp.meta['version'])
-PY
-
 # Copy runtime application code
 COPY src /app/src
 COPY alembic /app/alembic
@@ -63,6 +53,18 @@ COPY alembic.ini /app/alembic.ini
 
 # Install the local project (fast - deps already cached)
 RUN uv sync --frozen --no-dev
+
+# Install SpaCy model into the project virtualenv AFTER the final sync (uv sync would
+# otherwise prune it). It is not a pyproject URL dependency because the GitHub
+# release-asset redirect makes Dependabot's proxy fail with 401.
+RUN uv pip install --python /app/.venv/bin/python https://github.com/explosion/spacy-models/releases/download/en_core_web_sm-3.8.0/en_core_web_sm-3.8.0-py3-none-any.whl
+
+# Verify model presence
+RUN uv run python - <<'PY'
+import spacy
+nlp = spacy.load('en_core_web_sm')
+print('SpaCy model:', nlp.meta['name'], nlp.meta['version'])
+PY
 
 # -----------------------------------------------------------------------------
 # Production Stage - slim runtime image
