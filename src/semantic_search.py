@@ -138,9 +138,13 @@ def preprocess_text(text: str) -> str:
     nlp = get_nlp()
     doc = nlp(text)
 
-    # Keep important tokens (not stop words, punctuation)
+    # Keep important tokens (not stop words, punctuation). The blank-model fallback
+    # (used when en_core_web_sm is unavailable) has no lemmatizer: lemma_ is "" for
+    # every token, so fall back to the token text rather than emitting an empty string.
     important_tokens = [
-        token.lemma_ for token in doc if not token.is_stop and not token.is_punct and token.is_alpha
+        token.lemma_ or token.text.lower()
+        for token in doc
+        if not token.is_stop and not token.is_punct and token.is_alpha
     ]
 
     return " ".join(important_tokens) if important_tokens else text
